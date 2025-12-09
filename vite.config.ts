@@ -65,11 +65,10 @@ export default defineConfig(({ mode }: { mode: string }) => {
           // O que deve ser incluído no precache (padrões)
           globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2,webp}"],
 
-          // Ignora especificamente os arquivos muito grandes (opcional, redundante com o aumento de limite,
-          // mas útil se preferir que não sejam precacheados de jeito nenhum)
+          // Usa curingas para ignorar quaisquer variações/hasheadas desses arquivos grandes
           globIgnores: [
-            "assets/baby_coleta-BANRRXUz.png",
-            "assets/baby_recoleta-TcqJHtw3.png"
+            "assets/baby_coleta*",
+            "assets/baby_recoleta*"
           ],
 
           runtimeCaching: [
