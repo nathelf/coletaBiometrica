@@ -9,14 +9,22 @@ export default defineConfig(({ mode }: { mode: string }) => {
   const isProd = mode === "production";
 
   return {
+    // controla aviso de chunk grande (valor em KB)
+    build: {
+      chunkSizeWarningLimit: 3000 // 3000 KB = 3 MB (ajuste se quiser)
+    },
+
     server: {
       host: "::",
       port: 8080,
     },
+
     plugins: [
       react(),
       // só ativa o componentTagger em dev para não poluir produção
       isDev ? componentTagger() : false,
+
+      // ---- Vite PWA (CONFIGURAÇÃO ATUALIZADA) ----
       VitePWA({
         registerType: "autoUpdate",
         includeAssets: ["favicon.ico", "robots.txt", "icons/*.png", "icons/*.svg"],
@@ -48,8 +56,22 @@ export default defineConfig(({ mode }: { mode: string }) => {
             { src: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
           ]
         },
+
+        // Workbox: aceita arquivos até 5 MiB e ignora os dois PNGs grandes do precache
         workbox: {
-          globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+          // AUMENTA LIMITE do workbox para 5 MiB (padrão é 2 MiB)
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+
+          // O que deve ser incluído no precache (padrões)
+          globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2,webp}"],
+
+          // Ignora especificamente os arquivos muito grandes (opcional, redundante com o aumento de limite,
+          // mas útil se preferir que não sejam precacheados de jeito nenhum)
+          globIgnores: [
+            "assets/baby_coleta-BANRRXUz.png",
+            "assets/baby_recoleta-TcqJHtw3.png"
+          ],
+
           runtimeCaching: [
             {
               // Google Fonts styles
@@ -100,7 +122,10 @@ export default defineConfig(({ mode }: { mode: string }) => {
           ]
         }
       })
+      // ---- fim Vite PWA ----
+
     ].filter(Boolean),
+
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
